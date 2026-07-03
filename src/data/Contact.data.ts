@@ -4,8 +4,8 @@ import { AtSignIcon } from '@untitledui-icons/vue/line'
 
 export const ContactsData: IContact[] = [
   {
-    url: 'mailto:misha@valory.su',
-    tag: 'misha@valory.su',
+    url: 'mailto:me@haxgun.dev',
+    tag: 'me@haxgun.dev',
     name: 'Почта',
     color: '#007bff',
     icon: AtSignIcon,

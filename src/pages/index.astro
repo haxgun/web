@@ -16,6 +16,23 @@ const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime(),
 )
 
+const siteOrigin = Astro.site ?? Astro.url.origin
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Миша Гусев',
+  jobTitle: 'Full-stack разработчик',
+  url: siteOrigin.toString(),
+  image: new URL('/photo.webp', siteOrigin).toString(),
+  sameAs: [
+    'https://github.com/haxgun',
+    'https://t.me/haxgun',
+    'https://twitch.tv/magicxcmd',
+    'https://x.com/haxguno',
+  ],
+}
+
 const formatDate = (date: Date) => {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -55,32 +72,32 @@ const formatDate = (date: Date) => {
           <div data-animate="description">
             В основном занимаюсь <strong class="font-medium text-[oklch(94.9%_0_0)]">бекендом</strong>.<br />
             Создаю <strong class="font-medium text-[oklch(94.9%_0_0)]">микросервисы и</strong>&#32;
-            <LinkPreview client:load url="https://core.telegram.org/bots/api" icon="telegram" class="text-[#24A1DE] hover:bg-[#24A1DE]/15">
+            <LinkPreview client:idle url="https://core.telegram.org/bots/api" icon="telegram" class="text-[#24A1DE] hover:bg-[#24A1DE]/15">
               Telegram ботов
             </LinkPreview>
             с использованием
-            <LinkPreview client:load url="https://fastapi.tiangolo.com/" icon="fastapi" class="text-[#009485] hover:bg-[#009485]/15">
+            <LinkPreview client:idle url="https://fastapi.tiangolo.com/" icon="fastapi" class="text-[#009485] hover:bg-[#009485]/15">
               FastAPI
             </LinkPreview>
             и
-            <LinkPreview client:load url="https://github.com/aiogram/aiogram" icon="aiogram" class="text-[#24A1DE] hover:bg-[#24A1DE]/15">
+            <LinkPreview client:idle url="https://github.com/aiogram/aiogram" icon="aiogram" class="text-[#24A1DE] hover:bg-[#24A1DE]/15">
               aiogram
             </LinkPreview>
           </div>
 
           <div data-animate="description">
             Для&#32;<strong class="font-medium text-[oklch(94.9% 0 0)]">фронтенда</strong>&#32;использую
-            <LinkPreview client:load url="https://vite.dev/" icon="vite" class="text-[#F6C322] hover:bg-[#F6C322]/15">
+            <LinkPreview client:idle url="https://vite.dev/" icon="vite" class="text-[#F6C322] hover:bg-[#F6C322]/15">
               Vite </LinkPreview>,
-            <LinkPreview client:load url="https://github.com/vuejs/core" icon="vue" class="text-[#41B883] hover:bg-[#41B883]/15">
+            <LinkPreview client:idle url="https://github.com/vuejs/core" icon="vue" class="text-[#41B883] hover:bg-[#41B883]/15">
               Vue 3 </LinkPreview>,
-            <LinkPreview client:load url="https://github.com/vuejs/pinia" icon="pinia" class="text-[#ECB732] hover:bg-[#ECB732]/15">
+            <LinkPreview client:idle url="https://github.com/vuejs/pinia" icon="pinia" class="text-[#ECB732] hover:bg-[#ECB732]/15">
               Pinia </LinkPreview>,
-            <LinkPreview client:load url="https://github.com/vuejs/router" icon="router" class="text-[#34495E] hover:bg-[#34495E]/15">
+            <LinkPreview client:idle url="https://github.com/vuejs/router" icon="router" class="text-[#34495E] hover:bg-[#34495E]/15">
               Vue Router </LinkPreview>,
-            <LinkPreview client:load url="https://tailwindcss.com/" icon="tailwindcss" class="text-[#38BDF8] hover:bg-[#38BDF8]/15">
+            <LinkPreview client:idle url="https://tailwindcss.com/" icon="tailwindcss" class="text-[#38BDF8] hover:bg-[#38BDF8]/15">
               TailwindCSS </LinkPreview>и
-            <LinkPreview client:load url="https://reka-ui.com/" icon="reka" class="text-[#30C196] hover:bg-[#30C196]/15">
+            <LinkPreview client:idle url="https://reka-ui.com/" icon="reka" class="text-[#30C196] hover:bg-[#30C196]/15">
               Reka UI
             </LinkPreview>
           </div>
@@ -143,6 +160,7 @@ const formatDate = (date: Date) => {
       </div>
     </div>
   </main>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(personSchema)}></script>
 </BaseLayout>
 
 <script>
