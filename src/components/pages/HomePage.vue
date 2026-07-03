@@ -103,7 +103,7 @@ onMounted(() => {
 
           <div :ref="(el) => setDescriptionRef(el, 3)" class="flex flex-wrap items-center gap-1">
             В настоящее время работаю над
-            <LinkPreview url="https://beta.valory.su" class="text-red-500 hover:bg-red-500/15">
+            <LinkPreview url="https://github.com/ValoryLabs/monorepo" class="text-red-500 hover:bg-red-500/15">
               <Valory :size="19" />
               Valory
             </LinkPreview>

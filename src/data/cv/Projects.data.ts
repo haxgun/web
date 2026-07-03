@@ -1,7 +1,7 @@
 export const ProjectsData = [
   {
     title: 'VALORY',
-    links: ['@valorysu', 'beta.valory.su'],
+    links: ['@valorysu', 'github.com/ValoryLabs/monorepo'],
     description: 'Мультиинструмент для стримеров',
     year: '2023 г. - настоящее время',
     developed: [

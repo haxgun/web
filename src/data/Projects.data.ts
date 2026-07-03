@@ -5,7 +5,7 @@ export const ProjectsData: IProject[] = [
     year: 2023,
     title: 'VALORY',
     description: 'Мультиинструмент для стримеров 🧩',
-    link: 'https://valory.su',
+    link: 'https://github.com/ValoryLabs/monorepo',
     stage: 'In progress',
     dependencies: [
       'FastAPI',
