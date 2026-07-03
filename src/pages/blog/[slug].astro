@@ -1,19 +1,19 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import type { CollectionEntry } from 'astro:content'
-import { getCollection } from 'astro:content'
+import { getCollection, render } from 'astro:content'
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog')
 
   return posts.map((post) => ({
-    params: { slug: post.slug },
+    params: { slug: post.id },
     props: { post },
   }))
 }
 
 const { post } = Astro.props as { post: CollectionEntry<'blog'> }
-const { Content } = await post.render()
+const { Content } = await render(post)
 
 const formatDate = (date: Date) => {
   const year = date.getFullYear()
@@ -92,7 +92,7 @@ const formatDate = (date: Date) => {
   }
 
   .blog-content :global(code) {
-    font-family: 'Geist Mono Variable', monospace;
+    font-family: 'Geist Mono', monospace;
     background-color: transparent;
     padding: 0.2rem 0.4rem;
     border-radius: 0.4rem;

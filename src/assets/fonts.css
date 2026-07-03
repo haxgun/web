@@ -1,36 +1,4 @@
-@font-face {
-  font-family: 'Open Runde';
-  font-style: normal;
-  font-weight: 400;
-  src:
-    local('Open Runde'),
-    url('https://fonts.cdnfonts.com/s/103141/OpenRunde-Regular-BF64ee9c627e5b6.woff') format('woff');
-}
-@font-face {
-  font-family: 'Open Runde';
-  font-style: normal;
-  font-weight: 500;
-  src:
-    local('Open Runde'),
-    url('https://fonts.cdnfonts.com/s/103141/OpenRunde-Medium-BF64ee9c62ad3ad.woff') format('woff');
-}
-@font-face {
-  font-family: 'Open Runde';
-  font-style: normal;
-  font-weight: 600;
-  src:
-    local('Open Runde'),
-    url('https://fonts.cdnfonts.com/s/103141/OpenRunde-Semibold-BF64ee9c629e0a5.woff')
-      format('woff');
-}
-@font-face {
-  font-family: 'Open Runde';
-  font-style: normal;
-  font-weight: 700;
-  src:
-    local('Open Runde'),
-    url('https://fonts.cdnfonts.com/s/103141/OpenRunde-Bold-BF64ee9c62a2035.woff') format('woff');
-}
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Inter+Tight:ital,wght@0,100..900;1,100..900&display=swap');
 
 @font-face {
   font-family: 'Minecraft';

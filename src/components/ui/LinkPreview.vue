@@ -5,12 +5,66 @@ import { useMetaExtractor } from '@/composables'
 import { useGlobalMetaCache } from '@/composables/useGlobalMetaCache'
 import { cn, openLink } from '@/lib/utils.ts'
 import { BookClosedIcon } from '@untitledui-icons/vue/line'
+import { Icon } from '@iconify/vue/offline'
 import { ForesightManager } from 'js.foresight'
 import type { HTMLAttributes } from 'vue'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { linkPreviewIcons, type LinkPreviewIconName } from './link-preview-icons'
+
+const preloadedImages = new Set<string>()
+const pendingImagePreloads = new Map<string, Promise<void>>()
+const preconnectedOrigins = new Set<string>()
+
+const ensurePreconnect = (href: string) => {
+  if (typeof document === 'undefined') return
+
+  try {
+    const origin = new URL(href).origin
+    if (preconnectedOrigins.has(origin)) return
+
+    preconnectedOrigins.add(origin)
+
+    const link = document.createElement('link')
+    link.rel = 'preconnect'
+    link.href = origin
+    link.crossOrigin = 'anonymous'
+    document.head.appendChild(link)
+  } catch {
+    // Ignore malformed URLs.
+  }
+}
+
+const preloadImage = async (src: string): Promise<void> => {
+  if (preloadedImages.has(src)) return
+
+  const pending = pendingImagePreloads.get(src)
+  if (pending) return pending
+
+  ensurePreconnect(src)
+
+  const promise = new Promise<void>((resolve, reject) => {
+    const img = new Image()
+    img.decoding = 'async'
+    img.fetchPriority = 'high'
+    img.onload = () => {
+      preloadedImages.add(src)
+      pendingImagePreloads.delete(src)
+      resolve()
+    }
+    img.onerror = (err) => {
+      pendingImagePreloads.delete(src)
+      reject(err)
+    }
+    img.src = src
+  })
+
+  pendingImagePreloads.set(src, promise)
+  return promise
+}
 
 interface Props {
   url: string
+  icon?: LinkPreviewIconName
   text?: string
   showIcon?: boolean
   class?: HTMLAttributes['class']
@@ -25,30 +79,7 @@ const { getCached, setCached, markImagePreloaded } = useGlobalMetaCache()
 const metaData = ref<any>(null)
 const hasLoaded = ref(false)
 const linkRef = ref<HTMLAnchorElement>()
-
-const useImagePreloader = () => {
-  const preloadedImages = new Set<string>()
-
-  const preloadImage = async (src: string): Promise<void> => {
-    if (preloadedImages.has(src)) return
-
-    return new Promise((resolve, reject) => {
-      const img = new Image()
-      img.onload = () => {
-        preloadedImages.add(src)
-        resolve()
-      }
-      img.onerror = (err) => {
-        reject(err)
-      }
-      img.src = src
-    })
-  }
-
-  return { preloadImage }
-}
-
-const { preloadImage } = useImagePreloader()
+const iconData = computed(() => (props.icon ? linkPreviewIcons[props.icon] : null))
 
 const repoName = computed(() => {
   try {
@@ -95,6 +126,7 @@ const prefetchContent = async () => {
 
     if (meta?.ogImage) {
       try {
+        ensurePreconnect(meta.ogImage)
         await preloadImage(meta.ogImage)
         markImagePreloaded(cacheKey)
       } catch (err) { }
@@ -134,10 +166,10 @@ const registerForesight = async () => {
       element: element,
       callback: prefetchContent,
       hitSlop: {
-        top: 30,
-        left: 30,
-        bottom: 30,
-        right: 30,
+        top: 48,
+        left: 48,
+        bottom: 48,
+        right: 48,
       },
       name: `LinkPreview-${repoName.value || 'unnamed'}`,
       unregisterOnCallback: false,
@@ -156,13 +188,7 @@ onMounted(() => {
     hasLoaded.value = true
   }
 
-  registerForesight()
-
-  setTimeout(() => {
-    if (!foresightUnregister && linkRef.value) {
-      registerForesight()
-    }
-  }, 100)
+  void registerForesight()
 })
 
 onUnmounted(() => {
@@ -184,7 +210,8 @@ onUnmounted(() => {
         'cursor-pointer font-medium gap-1 py-px px-1 hover:bg-neutral-100/60 hover:rounded-sm transition-all inline-flex items-center active:scale-95',
         props.class,
       )
-        " @mouseenter="handleMouseEnter">
+        " @pointerenter="handleMouseEnter" @focus="handleMouseEnter">
+        <Icon v-if="props.showIcon && iconData" :icon="iconData" inline class="size-[0.85em] shrink-0" aria-hidden="true" />
         <slot />
       </a>
     </HoverCardTrigger>

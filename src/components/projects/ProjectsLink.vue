@@ -18,7 +18,9 @@ const props = defineProps<IProject>()
     </span>
 
     <div class="flex flex-col md:flex-row md:items-center md:gap-2.5">
-      <span class="font-semibold text-neutral-600 dark:text-white">{{ props.title }}</span>
+      <span class="font-semibold text-neutral-600 dark:text-white">
+        {{ props.title }}
+      </span>
       <span class="group-hover:text-neutral-200 text-neutral-400 text-sm transition-colors">
         {{ props.description }}
       </span>

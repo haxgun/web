@@ -58,7 +58,9 @@ import { ArrowUpRightIcon, Download01Icon } from '@untitledui-icons/vue/line'
             <div class="flex flex-col gap-3" v-for="project in ProjectsData" :key="project.title">
               <div class="flex flex-col gap-px">
                 <div class="inline-flex gap-2 items-center">
-                  <span class="font-bold text-lg">{{ project.title }}</span>
+                  <span class="font-bold text-lg">
+                    {{ project.title }}
+                  </span>
                   <span
                     class="font-medium text-sm text-neutral-400"
                     v-for="link in project.links"

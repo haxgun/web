@@ -14,8 +14,13 @@ interface ProfileElements {
 
 export function useProfileAnimation() {
   let masterTimeline: gsap.core.Timeline
+  let loadListener: (() => void) | null = null
+  let started = false
 
-  const animateProfile = (elements: ProfileElements) => {
+  const animateNow = (elements: ProfileElements) => {
+    if (started) return
+    started = true
+
     const { photo, name, role, contacts, descriptions, github, projects, footer } = elements
 
     const allElements = [
@@ -149,8 +154,30 @@ export function useProfileAnimation() {
     }
   }
 
+  const animateProfile = (elements: ProfileElements) => {
+    if (typeof window === 'undefined') return
+
+    if (document.readyState === 'complete') {
+      animateNow(elements)
+      return
+    }
+
+    if (loadListener) return
+
+    loadListener = () => {
+      loadListener = null
+      animateNow(elements)
+    }
+
+    window.addEventListener('load', loadListener, { once: true })
+  }
+
   onUnmounted(() => {
     masterTimeline?.kill()
+    if (loadListener) {
+      window.removeEventListener('load', loadListener)
+      loadListener = null
+    }
   })
 
   return { animateProfile }
