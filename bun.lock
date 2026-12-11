@@ -37,7 +37,7 @@
       "devDependencies": {
         "@astrojs/check": "0.9.12",
         "@astrojs/vue": "^7.1.7",
-        "@tsconfig/node22": "^22.0.7",
+        "@tsconfig/node22": "^22.0.8",
         "@types/node": "^26.6.12",
         "@vue/eslint-config-prettier": "^10.2.0",
         "@vue/eslint-config-typescript": "^14.9.0",
@@ -451,7 +451,7 @@
 
     "@tanstack/vue-virtual": ["@tanstack/vue-virtual@3.13.60", "", { "dependencies": { "@tanstack/virtual-core": "3.20.0" }, "peerDependencies": { "vue": "^2.7.0 || ^3.0.0" } }, "sha512-mcGMc6mhsU/xH/8k9mDuP2JDsB0E0dZ+r9SWf6sRVe+oaOo4a5j8NLnnW7vgnA+ElmwNqX5Zg8Ku8MQKj/DCRw=="],
 
-    "@tsconfig/node22": ["@tsconfig/node22@22.0.7", "", {}, "sha512-xnYM5q+HTeLm+jRBIB7Mu61OyOmNpgzPmJuhwPODSyITDPIWVK2TXxn/+O5fJ4n/P0u/gPsgSyPw/Dl3Cz/L4g=="],
+    "@tsconfig/node22": ["@tsconfig/node22@22.0.8", "", {}, "sha512-l0JRIZDVOduDmdmT2785f5vjfJFggs3myL09gg+kH3m8TOM90Xk36kIpMEef6ZFYb4RmkeCEP600HuoGtZvHTA=="],
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.5", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA=="],
 
