@@ -68,7 +68,7 @@ watch(
         @click="handleOverlayClick"
       >
         <div
-          class="flex flex-col items-center justify-center gap-4 bg-[#171615] text-white shadow-[inset_0_-4px_0_0_#000,inset_-4px_0_0_0_#3d3938,inset_4px_0_0_0_#000,inset_0_4px_0_0_#3d3938] w-fit max-h-[90dvh] overflow-y-auto max-w-2xl p-12"
+          class="flex flex-col items-center justify-center gap-4 bg-[#171615] text-white w-fit max-h-[90dvh] overflow-y-auto max-w-2xl p-12"
           @click.stop
         >
           <!-- Заголовок -->

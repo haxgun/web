@@ -44,7 +44,7 @@ onUnmounted(() => {
         class="mt-[8%] select-none pointer-events-none size-[70%]"
       />
       <div
-        class="flex items-center justify-center flex-wrap gap-5 w-fit bg-[#171615] border-0 border-t-5 border-[#3D3938] p-5"
+        class="flex items-center justify-center flex-wrap gap-5 w-fit bg-[#171615] p-5"
       >
         <Dialog
           v-model="serverModal"

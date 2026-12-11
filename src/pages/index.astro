@@ -1,20 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import Footer from '../components/Footer.vue'
+import PermClock from '../components/ui/PermClock.vue'
 import Contacts from '../components/contacts/Contacts.vue'
 import Verify from '../components/icons/Verify.vue'
 import Twir from '../components/icons/logotypes/Twir.vue'
 import Valory from '../components/icons/logotypes/Valory.vue'
 import Projects from '../components/projects/Projects.vue'
-import GitHubContributions from '../components/ui/GitHubContributions.vue'
 import LinkPreview from '../components/ui/LinkPreview.vue'
 import Photo from '../components/ui/Photo.vue'
+import GlitchText from '../components/ui/GlitchText.vue'
+import HomeSnow from '../components/ui/HomeSnow.astro'
 
+/* Блог временно отключён.
 import { getCollection } from 'astro:content'
 
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime(),
 )
+*/
 
 const siteOrigin = Astro.site ?? Astro.url.origin
 
@@ -33,6 +36,7 @@ const personSchema = {
   ],
 }
 
+/*
 const formatDate = (date: Date) => {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -40,10 +44,12 @@ const formatDate = (date: Date) => {
 
   return `${year}.${month}.${day}`
 }
+*/
 ---
 
 <BaseLayout>
-  <main class="max-w-3xl z-10 antialiased w-full mx-auto h-dvh">
+  <HomeSnow />
+  <main data-home class="relative max-w-3xl z-10 antialiased w-full mx-auto h-dvh">
     <div class="h-full grow px-5 md:pt-16 flex flex-col justify-center">
       <div class="h-full flex flex-col gap-3">
         <div class="flex gap-4 md:items-center mb-4 mt-8 md:mt-4">
@@ -52,74 +58,59 @@ const formatDate = (date: Date) => {
           </div>
           <div class="flex flex-col gap-1 flex-1">
             <div data-animate="name"
-              class="inline-flex gap-1.5 items-center font-medium text-xl pointer-events-none text-[oklch(94.9%_0_0)]">
-              Миша Гусев
-              <Verify class="text-white size-4" />
+              class="inline-flex gap-1.5 items-center font-medium text-xl pointer-events-none text-foreground">
+              <GlitchText text="Миша Гусев" />
+              <Verify class="size-4" />
             </div>
-            <div data-animate="role" class="text-[oklch(77.3%_0_0)]">Full-stack разработчик</div>
+            <div data-animate="role" class="text-muted-foreground"><GlitchText text="Full-stack разработчик" /></div>
             <div data-animate="contacts">
               <Contacts />
             </div>
           </div>
         </div>
 
-        <div class="flex flex-col gap-3 text-[oklch(77.3%_0_0)]">
+        <div class="flex flex-col gap-3 text-muted-foreground">
           <div data-animate="description">
-            <strong class="font-medium text-[oklch(94.9%_0_0)]">Разработчик</strong>, который
-            создаёт <strong class="font-medium text-[oklch(94.9%_0_0)]">современные инструменты</strong>.
+            <strong class="font-medium text-foreground"><GlitchText text="Разработчик" /></strong>,&#32;<GlitchText text="который создаёт" offset={11} />&#32;<strong class="font-medium text-foreground"><GlitchText text="современные инструменты" offset={25} /></strong>.
           </div>
 
           <div data-animate="description">
-            В основном занимаюсь <strong class="font-medium text-[oklch(94.9%_0_0)]">бекендом</strong>.<br />
-            Создаю <strong class="font-medium text-[oklch(94.9%_0_0)]">микросервисы и</strong>&#32;
-            <LinkPreview client:idle url="https://core.telegram.org/bots/api" icon="telegram" class="text-[#24A1DE] hover:bg-[#24A1DE]/15">
-              Telegram ботов
-            </LinkPreview>
-            с использованием
-            <LinkPreview client:idle url="https://fastapi.tiangolo.com/" icon="fastapi" class="text-[#009485] hover:bg-[#009485]/15">
-              FastAPI
-            </LinkPreview>
-            и
-            <LinkPreview client:idle url="https://github.com/aiogram/aiogram" icon="aiogram" class="text-[#24A1DE] hover:bg-[#24A1DE]/15">
-              aiogram
-            </LinkPreview>
+            <GlitchText text="В основном занимаюсь" />&#32;<strong class="font-medium text-foreground"><GlitchText text="бекендом" offset={18} /></strong>.<br />
+            <GlitchText text="Создаю" offset={24} />&#32;<strong class="font-medium text-foreground"><GlitchText text="микросервисы и" offset={30} /></strong>&#32;
+            <LinkPreview client:idle url="https://core.telegram.org/bots/api" icon="telegram" text="Telegram ботов" textOffset={40} class="brand-ink [--brand-color:#24A1DE] hover:bg-[#24A1DE]/15" />
+            <GlitchText text="с использованием" offset={49} />
+            <LinkPreview client:idle url="https://fastapi.tiangolo.com/" icon="fastapi" text="FastAPI" textOffset={60} class="brand-ink [--brand-color:#009485] hover:bg-[#009485]/15" />
+            <GlitchText text="и" offset={65} />
+            <LinkPreview client:idle url="https://github.com/aiogram/aiogram" icon="aiogram" text="aiogram" textOffset={66} class="brand-ink [--brand-color:#24A1DE] hover:bg-[#24A1DE]/15" />
           </div>
 
           <div data-animate="description">
-            Для&#32;<strong class="font-medium text-[oklch(94.9% 0 0)]">фронтенда</strong>&#32;использую
-            <LinkPreview client:idle url="https://vite.dev/" icon="vite" class="text-[#F6C322] hover:bg-[#F6C322]/15">
-              Vite </LinkPreview>,
-            <LinkPreview client:idle url="https://github.com/vuejs/core" icon="vue" class="text-[#41B883] hover:bg-[#41B883]/15">
-              Vue 3 </LinkPreview>,
-            <LinkPreview client:idle url="https://github.com/vuejs/pinia" icon="pinia" class="text-[#ECB732] hover:bg-[#ECB732]/15">
-              Pinia </LinkPreview>,
-            <LinkPreview client:idle url="https://github.com/vuejs/router" icon="router" class="text-[#34495E] hover:bg-[#34495E]/15">
-              Vue Router </LinkPreview>,
-            <LinkPreview client:idle url="https://tailwindcss.com/" icon="tailwindcss" class="text-[#38BDF8] hover:bg-[#38BDF8]/15">
-              TailwindCSS </LinkPreview>и
-            <LinkPreview client:idle url="https://reka-ui.com/" icon="reka" class="text-[#30C196] hover:bg-[#30C196]/15">
-              Reka UI
+            <GlitchText text="Для" />&#32;<strong class="font-medium text-foreground"><GlitchText text="фронтенда" offset={3} /></strong>&#32;<GlitchText text="использую" offset={12} />
+            <LinkPreview client:idle url="https://vite.dev/" icon="vite" text="Vite" textOffset={21} class="brand-ink [--brand-color:#F6C322] hover:bg-[#F6C322]/15" />,
+            <LinkPreview client:idle url="https://github.com/vuejs/core" icon="vue" text="Vue 3" textOffset={25} class="brand-ink [--brand-color:#41B883] hover:bg-[#41B883]/15" />,
+            <LinkPreview client:idle url="https://github.com/vuejs/pinia" icon="pinia" text="Pinia" textOffset={29} class="brand-ink [--brand-color:#ECB732] hover:bg-[#ECB732]/15" />,
+            <LinkPreview client:idle url="https://github.com/vuejs/router" icon="router" text="Vue Router" textOffset={34} class="brand-ink [--brand-color:#7594ae] hover:bg-[#34495E]/15" />,
+            <LinkPreview client:idle url="https://tailwindcss.com/" icon="tailwindcss" text="TailwindCSS" textOffset={43} class="brand-ink [--brand-color:#38BDF8] hover:bg-[#38BDF8]/15" />&#32;<GlitchText text="и" offset={54} />
+            <LinkPreview client:idle url="https://reka-ui.com/" icon="reka" text="Reka UI" textOffset={55} class="brand-ink [--brand-color:#30C196] hover:bg-[#30C196]/15" />
+          </div>
+
+          <div data-animate="description" class="flex flex-wrap items-center gap-1">
+            <GlitchText text="В настоящее время работаю над" />
+            <LinkPreview client:idle url="https://github.com/ValoryLabs/monorepo" text="VALORY" textOffset={24} class="brand-ink [--brand-color:var(--color-red-500)] hover:bg-red-500/15">
+              <Valory slot="icon" size={16} aria-hidden="true" />
             </LinkPreview>
           </div>
 
           <div data-animate="description" class="flex flex-wrap items-center gap-1">
-            В настоящее время работаю над
-            <LinkPreview client:idle url="https://github.com/ValoryLabs/monorepo" class="text-red-500 hover:bg-red-500/15">
-              <Valory size={19} />
-              <span>VALORY</span>
+            <GlitchText text="Также занимаюсь контребьюцией в" />
+            <LinkPreview client:idle url="https://twir.app/" text="Twir" textOffset={28} class="brand-ink [--brand-color:#4F69FD] hover:bg-[#4F69FD]/15">
+              <Twir slot="icon" size={16} aria-hidden="true" />
             </LinkPreview>
-          </div>
-
-          <div data-animate="description" class="flex flex-wrap items-center gap-1">
-            Также занимаюсь контребьюцией в
-            <LinkPreview client:idle url="https://twir.app/" class="text-[#4F69FD] hover:bg-[#4F69FD]/15">
-              <Twir size={19} />
-              Twir
-            </LinkPreview>
-            и другие...
+            <GlitchText text="и другие..." offset={32} />
           </div>
         </div>
 
+        {/*
         <section data-animate="blog" class="flex flex-col rounded-lg py-2">
             {posts.length > 0 && (
               <span class="text-white mb-1">Небольшой блог про разработку с деталями</span>
@@ -127,11 +118,11 @@ const formatDate = (date: Date) => {
             {posts.map((post) => (
               <article class="group group-hover:cursor-pointer flex h-9 flex-col justify-center transition-opacity duration-300" data-slug={post.id}>
                 <a
-                  class="flex justify-between items-center text-[oklch(77.3%_0_0)]"
+                  class="flex justify-between items-center text-muted-foreground"
                   href={`/blog/${post.id}/`}
                   aria-label={`Читать: ${post.data.title}`}
                 >
-                <h2 class="text-md font-regular transition-colors group-hover:text-[oklch(94.9%_0_0)]">
+                <h2 class="text-md font-regular transition-colors group-hover:text-foreground">
                   {post.data.title}
                 </h2>
                 <div class="flex flex-wrap gap-2 items-center justify-between text-white/30">
@@ -150,83 +141,80 @@ const formatDate = (date: Date) => {
             </article>
           ))}
         </section>
+        */}
 
         <div data-animate="projects">
           <Projects />
         </div>
-        <div data-animate="footer">
-          <Footer />
+        <div data-animate="clock" class="pt-8 pb-4">
+          <PermClock client:load />
         </div>
       </div>
     </div>
   </main>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(personSchema)}></script>
+  <script is:inline slot="head">
+    document.documentElement.dataset.homeIntro = ''
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const root = document.documentElement
+      delete root.dataset.homeIntro
+      // Commit the animation reset before replaying a cached page.
+      void root.offsetWidth
+      root.dataset.homeIntro = ''
+    })
+  </script>
 </BaseLayout>
 
-<script>
-  const elements = {
-    photo: document.querySelector('[data-animate="photo"]') as HTMLElement,
-    name: document.querySelector('[data-animate="name"]') as HTMLElement,
-    role: document.querySelector('[data-animate="role"]') as HTMLElement,
-    contacts: document.querySelector('[data-animate="contacts"]') as HTMLElement,
-    descriptions: Array.from(
-      document.querySelectorAll('[data-animate="description"]')
-    ) as HTMLElement[],
-    github: document.querySelector('[data-animate="blog"]') as HTMLElement,
-    projects: document.querySelector('[data-animate="projects"]') as HTMLElement,
-    footer: document.querySelector('[data-animate="footer"]') as HTMLElement,
-  }
-
-  const animateElements = () => {
-    const allElements = [
-      elements.photo,
-      elements.name,
-      elements.role,
-      elements.contacts,
-      ...elements.descriptions,
-      elements.github,
-      elements.projects,
-      elements.footer,
-    ].filter(Boolean)
-
-    allElements.forEach((el, index) => {
-      if (el) {
-        el.style.opacity = '0'
-        el.style.transform = 'translateY(20px)'
-
-        setTimeout(() => {
-          el.style.transition = 'opacity 0.5s ease, transform 0.5s ease'
-          el.style.opacity = '1'
-          el.style.transform = 'translateY(0)'
-        }, index * 100)
-      }
-    })
-  }
-
-  const startAnimation = () => {
-    animateElements()
-  }
-
-  if (document.readyState === 'complete') {
-    startAnimation()
-  } else {
-    window.addEventListener('load', startAnimation, { once: true })
-  }
-</script>
-
 <style>
-  main {
-    will-change: filter, transform, opacity;
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-home-intro]) [data-animate='photo'],
+    :global(html[data-home-intro]) [data-animate]:not([data-animate='clock']) :global(svg),
+    :global(html[data-home-intro] [data-theme-toggle]) {
+      animation: home-graphic-in 240ms steps(1, end) backwards;
+      animation-delay: var(--reveal-delay, 0ms);
+    }
+
+    [data-animate='contacts'] {
+      --reveal-delay: 65ms;
+    }
+
+    [data-animate='role'] {
+      --reveal-delay: 40ms;
+    }
+
+    [data-animate='description'] {
+      --reveal-delay: 100ms;
+    }
+
+    [data-animate='description'] + [data-animate='description'] {
+      --reveal-delay: 160ms;
+    }
+
+    [data-animate='projects'] {
+      --reveal-delay: 210ms;
+    }
+
+    [data-animate]:focus-within :global(svg),
+    :global(html[data-home-intro] [data-theme-toggle]:focus-visible) {
+      opacity: 1 !important;
+      clip-path: none !important;
+      filter: none !important;
+    }
   }
 
-  [data-animate] {
-    will-change: filter, transform, opacity;
+  @keyframes home-graphic-in {
+    0% { opacity: 0; clip-path: inset(0 100% 0 0); }
+    20% { opacity: .8; clip-path: inset(0 45% 0 0); filter: saturate(1.7); }
+    55% { opacity: 1; clip-path: inset(0 12% 0 0); }
+    80%, 100% { opacity: 1; clip-path: none; filter: none; }
   }
 
   :global(.link-preview) {
     transition: background-color 0.2s ease;
   }
 
+  /*
   section:has(article:hover) article:not(:hover) {
     opacity: 0.3;
   }
@@ -238,4 +226,5 @@ const formatDate = (date: Date) => {
   section:hover article:hover {
     opacity: 1;
   }
+  */
 </style>

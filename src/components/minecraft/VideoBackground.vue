@@ -16,7 +16,7 @@ const isMobile = useMediaQuery('(max-width: 768px)')
 
 <template>
   <div
-    class="video-background relative inter flex flex-col items-center justify-center h-dvh w-dvw overflow-hidden"
+    class="video-background relative flex flex-col items-center justify-center h-dvh w-dvw overflow-hidden"
   >
     <video
       v-if="!isMobile"

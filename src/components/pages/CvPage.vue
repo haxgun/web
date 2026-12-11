@@ -1,13 +1,22 @@
 <script setup lang="ts">
 import { FreelanceData } from '@/data/cv/Freelance.data'
 import { ProjectsData } from '@/data/cv/Projects.data'
-import { openLink } from '@/lib/utils'
 import { ArrowUpRightIcon, Download01Icon } from '@untitledui-icons/vue/line'
 </script>
 
 <template>
-  <main id="cv" class="max-w-5xl p-10 antialiased w-full mx-auto">
-    <div class="flex-1 flex md:flex-row sm:flex-col md:gap-20 sm:gap-10">
+  <main id="cv" class="max-w-5xl px-6 pb-10 pt-16 antialiased w-full mx-auto md:px-10">
+    <div class="mb-6 flex justify-end print:hidden">
+      <a
+        href="/cv/resume.pdf"
+        download="Misha-Gusev-CV.pdf"
+        class="inline-flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm transition-colors hover:bg-accent"
+      >
+        <Download01Icon class="size-4 stroke-2" />
+        Скачать PDF
+      </a>
+    </div>
+    <div class="cv-columns flex flex-col gap-10 md:flex-row md:gap-20">
       <!-- Left Side -->
       <div class="flex flex-col gap-8">
         <!-- Hero -->
@@ -62,7 +71,7 @@ import { ArrowUpRightIcon, Download01Icon } from '@untitledui-icons/vue/line'
                     {{ project.title }}
                   </span>
                   <span
-                    class="font-medium text-sm text-neutral-400"
+                    class="font-medium text-sm text-muted-foreground"
                     v-for="link in project.links"
                     :key="link"
                     >{{ link }}</span
@@ -120,7 +129,7 @@ import { ArrowUpRightIcon, Download01Icon } from '@untitledui-icons/vue/line'
       </div>
 
       <!-- Right Side -->
-      <div class="flex flex-col gap-5 w-lg">
+      <div class="cv-sidebar flex w-full flex-col gap-5 md:w-lg">
         <div class="flex flex-col gap-10">
           <!-- Contacts -->
           <ul class="flex flex-col gap-2.5 w-full">
@@ -199,15 +208,64 @@ import { ArrowUpRightIcon, Download01Icon } from '@untitledui-icons/vue/line'
           </div>
         </div>
       </div>
-      <div class="inline-flex gap-1 fixed top-5 right-5 bg-neutral-200/25 rounded-xl p-1.5">
-        <button
-          @click="openLink('https://drive.google.com/file/d/1Lkq-FMPODoL7mP0x5DOlYNpKE0Uoct8X')"
-          class="text-sm rounded-lg hover:bg-neutral-200/50 hover:text-zinc-700 dark:hover:text-white transition-colors duration-200 capitalize inline-flex gap-2 items-center justify-center py-2 px-3"
-        >
-          <Download01Icon class="size-4 stroke-2" />
-          Скачать PDF
-        </button>
-      </div>
     </div>
   </main>
 </template>
+
+<style>
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  html[data-theme],
+  html {
+    color-scheme: light;
+    --cv-print-width: 190mm;
+    --cv-print-height: 277mm;
+    --background: #fff;
+    --foreground: #111;
+    --muted-foreground: #444;
+    font-size: 9pt;
+  }
+
+  body:has(#cv) {
+    min-height: 0;
+  }
+
+  #cv {
+    width: var(--cv-print-width);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    line-height: 1.3;
+  }
+
+  #cv .cv-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 7mm;
+  }
+
+  #cv .cv-sidebar {
+    width: auto;
+  }
+
+  #cv :is(.gap-8, .gap-10) {
+    row-gap: 2.5mm;
+  }
+
+  #cv :is(.gap-4, .gap-5) {
+    row-gap: 1mm;
+  }
+
+  #cv :is(.gap-2, .gap-2\.5, .gap-3) {
+    row-gap: 0.6mm;
+  }
+
+  #cv a {
+    text-decoration: underline;
+  }
+}
+</style>

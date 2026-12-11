@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Footer } from '@/components'
+import PermClock from '@/components/ui/PermClock.vue'
 import { Contacts } from '@/components/contacts'
 import { Verify } from '@/components/icons'
 import { Twir, Valory } from '@/components/icons/logotypes'
@@ -15,7 +15,6 @@ const contactsRef = ref<HTMLElement>()
 const descriptionRefs = ref<HTMLElement[]>([])
 const githubRef = ref<HTMLElement>()
 const projectsRef = ref<HTMLElement>()
-const footerRef = ref<HTMLElement>()
 
 const { animateProfile } = useProfileAnimation()
 
@@ -34,7 +33,6 @@ onMounted(() => {
     descriptions: descriptionRefs.value.filter(Boolean),
     github: githubRef.value,
     projects: projectsRef.value,
-    footer: footerRef.value,
   }
 
   animateProfile(elements)
@@ -126,8 +124,8 @@ onMounted(() => {
         <div ref="projectsRef">
           <Projects />
         </div>
-        <div ref="footerRef">
-          <Footer />
+        <div class="pt-8 pb-4">
+          <PermClock />
         </div>
       </div>
     </div>

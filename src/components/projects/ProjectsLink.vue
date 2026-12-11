@@ -1,29 +1,20 @@
 <script setup lang="ts">
 import type { IProject } from '@/types/projects.type'
-import { ProjectStatus } from '.'
-const props = defineProps<IProject>()
+import GlitchText from '@/components/ui/GlitchText.vue'
+import type { Component } from 'vue'
+const props = defineProps<Pick<IProject, 'link' | 'title' | 'description'> & { icon: Component }>()
 </script>
 
 <template>
   <a
-    class="group contact-url w-fit cursor-pointer gap-2.5 py-px px-2 hover:bg-white/10 -ml-2 hover:rounded-sm transition-all flex"
+    class="-mx-3 flex items-center justify-between gap-3 rounded-xl px-3 py-1.5 transition-colors hover:bg-accent focus-visible:bg-accent"
     :href="props.link"
     target="_blank"
   >
-    <span class="inline-flex h-fit items-center gap-2">
-      <ProjectStatus v-if="props.stage" :stage="props.stage" />
-      <span class="font-base group-hover:text-neutral-200 text-neutral-400 transition-colors">
-        {{ props.year }}
-      </span>
+    <span class="min-w-0">
+      <span class="text-foreground"><GlitchText :text="props.title" /></span>
+      <span class="ms-2 text-muted-foreground"><GlitchText :text="props.description" :offset="props.title.length" /></span>
     </span>
-
-    <div class="flex flex-col md:flex-row md:items-center md:gap-2.5">
-      <span class="font-semibold text-neutral-600 dark:text-white">
-        {{ props.title }}
-      </span>
-      <span class="group-hover:text-neutral-200 text-neutral-400 text-sm transition-colors">
-        {{ props.description }}
-      </span>
-    </div>
+    <component :is="props.icon" aria-hidden="true" class="size-4 shrink-0 text-muted-foreground" />
   </a>
 </template>

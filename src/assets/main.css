@@ -45,7 +45,8 @@
 }
 
 :root {
-  --background: oklch(16.8% 0 0);
+  color-scheme: dark;
+  --background: #040404;
   --foreground: oklch(94.9% 0 0);
   --card: oklch(0.145 0 0);
   --card-foreground: oklch(0.985 0 0);
@@ -56,7 +57,7 @@
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted-foreground: oklch(77.3% 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.396 0.141 25.723);
@@ -80,6 +81,41 @@
   --radius: 0.625rem;
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #fafafa;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: #f4f4f5;
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: #71717a;
+  --accent: #e4e4e7;
+  --accent-foreground: var(--foreground);
+  --destructive: #8c2525;
+  --destructive-foreground: var(--background);
+  --border: #e4e4e7;
+  --input: var(--border);
+  --ring: var(--muted-foreground);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@utility brand-ink {
+  color: var(--brand-color);
+}
+
 @layer base {
   * {
     outline-color: color-mix(#525252 50%, transparent);
@@ -87,8 +123,8 @@
 
   html > body {
     font-family: 'Inter Tight', sans-serif;
-    background-color: #040404;
-    color: #ffffff;
+    background-color: var(--background);
+    color: var(--foreground);
   }
 
   .minecraft-ten {

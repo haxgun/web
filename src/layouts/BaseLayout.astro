@@ -32,15 +32,48 @@ const websiteSchema = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      const root = document.documentElement
+      const mediaTheme = window.matchMedia('(prefers-color-scheme: light)')
+      const themeKey = 'site-theme'
+      let choice
+      try {
+        const saved = localStorage.getItem(themeKey)
+        if (saved === 'light' || saved === 'dark') choice = saved
+      } catch {
+        // The switch still works when storage is disabled.
+      }
+
+      const applyTheme = (button) => {
+        const theme = choice ?? (mediaTheme.matches ? 'light' : 'dark')
+        root.dataset.theme = theme
+        button?.setAttribute('aria-pressed', String(theme === 'light'))
+      }
+
+      applyTheme()
+      document.addEventListener('DOMContentLoaded', () => {
+        const button = document.querySelector('[data-theme-toggle]')
+        applyTheme(button)
+        button.hidden = false
+        button.addEventListener('click', () => {
+          choice = root.dataset.theme === 'light' ? 'dark' : 'light'
+          applyTheme(button)
+          try {
+            localStorage.setItem(themeKey, choice)
+          } catch {
+            // Keep the current page choice.
+          }
+        })
+        mediaTheme.addEventListener('change', () => applyTheme(button))
+      }, { once: true })
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Миша Гусев" />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml" />
+    {/* <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml" /> */}
     <link rel="icon" href="/logo_dark.svg" />
-    <link rel="preconnect" href="https://corsproxy.io" />
-    <link rel="dns-prefetch" href="https://corsproxy.io" />
     <meta property="og:site_name" content={SITE_TITLE} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -73,20 +106,43 @@ const websiteSchema = {
       updateFavicon()
       media.addEventListener('change', updateFavicon)
     </script>
-    <script type="module" is:inline>
+    <script>
       import { ForesightManager } from 'js.foresight'
 
       ForesightManager.initialize({
         enableMousePrediction: true,
         trajectoryPredictionTime: 120,
-        positionHistorySize: 8,
         defaultHitSlop: { top: 30, left: 30, bottom: 30, right: 30 },
         touchDeviceStrategy: 'viewport',
         enableScrollPrediction: true,
       })
     </script>
   </head>
-  <body class="min-h-dvh  text-white">
+  <body class="min-h-dvh">
+    <button
+      type="button"
+      hidden
+      data-theme-toggle
+      aria-label="Светлая тема"
+      aria-pressed="false"
+      title="Светлая тема"
+      class="fixed top-4 right-4 z-40 size-10 cursor-pointer rounded-full bg-secondary text-secondary-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 print:hidden"
+    >
+      <svg class="mx-auto size-5" data-theme-icon="dark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z" />
+      </svg>
+      <svg class="mx-auto size-5" data-theme-icon="light" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42" />
+      </svg>
+    </button>
     <slot />
   </body>
 </html>
+
+<style is:global>
+  [data-theme-toggle][aria-pressed='true'] [data-theme-icon='dark'],
+  [data-theme-toggle][aria-pressed='false'] [data-theme-icon='light'] {
+    display: none;
+  }
+</style>

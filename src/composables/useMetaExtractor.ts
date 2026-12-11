@@ -1,8 +1,15 @@
-import * as cheerio from "cheerio";
-import { ofetch } from "ofetch";
 import { ref } from "vue";
 import type { IMetaData } from "@/types/meta.type";
 
+const REQUEST_TIMEOUT_MS = 8000;
+
+/**
+ * Fetches metadata through the same-origin Astro endpoint
+ * (`/api/link-preview`), which fetches the target directly under a strict
+ * server-side allowlist. The endpoint never returns an error body for
+ * allowed URLs — it answers with fallback metadata — so callers always get
+ * renderable data and never hold a skeleton permanently.
+ */
 export function useMetaExtractor() {
 	const loading = ref(false);
 	const error = ref<string | null>(null);
@@ -12,45 +19,19 @@ export function useMetaExtractor() {
 		error.value = null;
 
 		try {
-			const proxy = "https://corsproxy.io";
-			const html = await ofetch(`${proxy}?${url}`);
+			const response = await fetch(
+				`/api/link-preview.json?url=${encodeURIComponent(url)}`,
+				{ signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
+			);
 
-			const $ = cheerio.load(html);
+			if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-			const title =
-				$('meta[property="og:title"]').attr("content") ||
-				$("title").text() ||
-				$('meta[name="title"]').attr("content");
-
-			const description =
-				$('meta[property="og:description"]').attr("content") ||
-				$('meta[name="description"]').attr("content");
-
-			const ogImage = $('meta[property="og:image"]').attr("content");
-
-			const favicon =
-				$('link[rel="icon"]').attr("href") ||
-				$('link[rel="shortcut icon"]').attr("href");
-
-			return {
-				url,
-				title,
-				description,
-				ogImage,
-				favicon,
-			};
+			return (await response.json()) as IMetaData;
 		} catch (err) {
 			error.value = "Failed to fetch metadata";
-			console.error("Meta extraction error:", err);
 			return null;
-		} finally {
-			loading.value = false;
 		}
 	};
 
-	return {
-		extractMetaFromUrl,
-		loading,
-		error,
-	};
+	return { extractMetaFromUrl, loading, error };
 }

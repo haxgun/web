@@ -21,7 +21,6 @@ const props = withDefaults(defineProps<{
 <style scoped>
 .MCButton {
   background: #3c8527;
-  box-shadow: inset 0 -6px 0 #2a641c, inset 0 6px 0 #52a535;
   color: #ffffff;
   font-weight: 700;
   letter-spacing: .03em;
@@ -29,7 +28,6 @@ const props = withDefaults(defineProps<{
 
   cursor: pointer;
 
-  border: 2px solid #262423;
   display: inline-flex;
   align-items: center;
   font-size: 1.125rem;
@@ -42,16 +40,12 @@ const props = withDefaults(defineProps<{
 
   -webkit-user-select: none;
   user-select: none;
-  text-shadow: 0 2px 0 #505050;
 }
 
 .MCButton:hover {
   background: linear-gradient(0deg, rgba(0, 0, 0, .1), rgba(0, 0, 0, .1)), #3c8527;
 }
 
-.MCButton:focus:active {
-  box-shadow: 0 0 0 1px #ffffff;
-}
 
 .MCButton:active {
   background-color: #2a641c;
