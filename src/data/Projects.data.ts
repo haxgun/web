@@ -1,11 +1,14 @@
 import type { IProject } from '@/types/projects.type'
+import { Gamepad2, ListTodo, Radio } from 'lucide-vue-next'
+import type { Component } from 'vue'
 
-export const ProjectsData: IProject[] = [
+export const ProjectsData: (IProject & { icon: Component })[] = [
   {
     year: 2023,
     title: 'VALORY',
-    description: 'Мультиинструмент для стримеров 🧩',
+    description: 'Инструменты для стримеров',
     link: 'https://github.com/ValoryLabs/monorepo',
+    icon: Radio,
     stage: 'In progress',
     dependencies: [
       'FastAPI',
@@ -22,8 +25,9 @@ export const ProjectsData: IProject[] = [
   {
     year: 2023,
     title: 'Avion',
-    description: 'Простое, интуитивное ToDo-приложение с современным дизайном ✨💅 ',
+    description: 'Список задач',
     link: 'https://github.com/haxgun/avion',
+    icon: ListTodo,
     stage: 'In progress',
     dependencies: ['Flask', 'Pillow', 'Jinja2'],
     color: '#000000',
@@ -31,8 +35,9 @@ export const ProjectsData: IProject[] = [
   {
     year: 2022,
     title: 'GloryCanvas',
-    description: 'Пет-проект для изучения Flask. Выводит карточку игрока Dota 2 👺',
+    description: 'Карточки игроков Dota 2',
     link: 'https://github.com/haxgun/GloryCanvas',
+    icon: Gamepad2,
     stage: 'Done',
     dependencies: ['Flask', 'Pillow', 'Jinja2'],
     color: '#000000',

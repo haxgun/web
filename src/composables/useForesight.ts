@@ -1,38 +1,30 @@
-import { ForesightManager } from 'js.foresight'
-import { onUnmounted, ref } from 'vue'
+import { ForesightManager, type ForesightRegisterOptions } from 'js.foresight'
+import { onUnmounted } from 'vue'
 
 export function useForesight() {
-  const registeredElements = ref(new Set())
+  type Element = ForesightRegisterOptions['element']
+  const registeredElements = new Set<Element>()
 
-  const register = ({ element, callback, ...options }) => {
+  const register = (options: Omit<ForesightRegisterOptions, 'element'> & { element: Element | null }) => {
+    const { element } = options
     if (!element) return
 
     const registration = ForesightManager.instance.register({
-      element,
-      callback,
-      unregisterOnCallback: false,
       ...options,
+      element,
     })
 
-    registeredElements.value.add({ element, registration })
+    registeredElements.add(element)
     return registration
   }
 
-  const unregister = (element) => {
-    for (const item of registeredElements.value) {
-      if (item.element === element) {
-        ForesightManager.instance.unregister(element)
-        registeredElements.value.delete(item)
-        break
-      }
-    }
+  const unregister = (element: Element) => {
+    if (registeredElements.delete(element)) ForesightManager.instance.unregister(element)
   }
 
   onUnmounted(() => {
-    registeredElements.value.forEach((item) => {
-      ForesightManager.instance.unregister(item.element)
-    })
-    registeredElements.value.clear()
+    for (const element of registeredElements) ForesightManager.instance.unregister(element)
+    registeredElements.clear()
   })
 
   return { register, unregister }

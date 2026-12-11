@@ -1,13 +1,15 @@
-FROM oven/bun:alpine as builder
+FROM oven/bun:1.4.5-alpine AS builder
 
 WORKDIR /app
+RUN apk add --no-cache chromium font-dejavu
 
-COPY package.json bun.lockb* ./
+
+COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
 COPY . .
 RUN bun run build
-FROM oven/bun:alpine
+FROM oven/bun:1.4.5-alpine
 
 WORKDIR /app
 

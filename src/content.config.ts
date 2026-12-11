@@ -1,3 +1,4 @@
+/* Блог временно отключён.
 import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
@@ -5,7 +6,9 @@ import { z } from 'astro/zod'
 const blog = defineCollection({
   loader: glob({
     base: './src/content/blog',
-    pattern: '**/*.{md,mdx}',
+*/
+//  pattern: '**/*.{md,mdx}',
+/*
   }),
   schema: z.object({
     title: z.string(),
@@ -17,7 +20,8 @@ const blog = defineCollection({
     heroImage: z.string().optional(),
   }),
 })
+*/
 
 export const collections = {
-  blog,
+  // blog,
 }
