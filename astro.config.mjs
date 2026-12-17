@@ -37,6 +37,9 @@ function cvPdfDev() {
 
 export default defineConfig({
   site: 'https://haxgun.ru',
+  redirects: {
+    '/colophon': '/about-site/',
+  },
   integrations: [sitemap(), vue() /*, mdx() */],
   vite: {
     plugins: [tailwindcss(), cvPdfDev()],

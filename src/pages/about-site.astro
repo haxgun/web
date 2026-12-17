@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import AboutSite from '../components/AboutSite.astro'
+import HomeSnow from '../components/ui/HomeSnow.astro'
+import ScrollFade from '../components/ui/ScrollFade.astro'
+import PermClock from '../components/ui/PermClock.vue'
+---
+
+<BaseLayout title="Подкапотная — Миша Гусев" description="Какие технологии использую при разработке">
+  <HomeSnow />
+  <ScrollFade />
+  <main class="relative z-10 mx-auto min-h-dvh w-full max-w-3xl px-5 pt-8 text-[15px] leading-[1.6] antialiased md:pt-20">
+    <AboutSite />
+    <footer class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-11 pb-4 text-[13px] text-muted-foreground">
+      <PermClock client:load />
+      <a href="/" class="underline decoration-border underline-offset-4 hover:text-foreground">На главную</a>
+    </footer>
+  </main>
+</BaseLayout>
