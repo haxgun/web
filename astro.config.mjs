@@ -1,4 +1,3 @@
-// import mdx from '@astrojs/mdx'
 import node from '@astrojs/node'
 import sitemap from '@astrojs/sitemap'
 import vue from '@astrojs/vue'
@@ -40,7 +39,7 @@ export default defineConfig({
   redirects: {
     '/colophon': '/about-site/',
   },
-  integrations: [sitemap(), vue() /*, mdx() */],
+  integrations: [sitemap(), vue()],
   vite: {
     plugins: [tailwindcss(), cvPdfDev()],
     resolve: {

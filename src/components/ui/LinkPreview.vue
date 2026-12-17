@@ -6,17 +6,13 @@ let activePreview: { card: HTMLElement; close: () => void } | undefined
 import 'skullet/styles.css'
 import { Skeleton } from 'skullet/vue'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
-import { useMetaExtractor } from '@/composables'
-import { useGlobalMetaCache } from '@/composables/useGlobalMetaCache'
-import { cn, openLink } from '@/lib/utils.ts'
+import { extractMetaFromUrl } from '@/lib/linkMeta'
+import { openLink } from '@/lib/utils.ts'
 import { BookClosedIcon } from '@untitledui-icons/vue/line'
-import { Icon } from '@iconify/vue/offline'
 import { gsap } from 'gsap'
 import { ForesightManager } from 'js.foresight'
-import type { HTMLAttributes } from 'vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { IMetaData } from '@/types/meta.type'
-import { linkPreviewIcons, type LinkPreviewIconName } from './link-preview-icons'
 
 const preloadedImages = new Set<string>()
 const pendingImagePreloads = new Map<string, Promise<void>>()
@@ -69,20 +65,7 @@ const preloadImage = async (src: string): Promise<void> => {
   return promise
 }
 
-interface Props {
-  url: string
-  icon?: LinkPreviewIconName
-  text?: string
-  showIcon?: boolean
-  class?: HTMLAttributes['class']
-}
-
-const props = withDefaults(defineProps<Props>(), {
-  showIcon: true,
-})
-
-const { extractMetaFromUrl } = useMetaExtractor()
-const { getCached, setCached, markImagePreloaded } = useGlobalMetaCache()
+const props = defineProps<{ url: string; text: string }>()
 
 const metaData = ref<IMetaData | null>(null)
 const imageFailed = ref(false)
@@ -117,64 +100,19 @@ const hostOf = (url: string) => {
   }
 }
 
-const repoName = computed(() => {
-  try {
-    if (typeof window !== 'undefined' && window.URL) {
-      const urlObj = new window.URL(props.url)
-      return urlObj.pathname.split('/').filter(Boolean).join('/')
-    } else {
-      const match = props.url.match(/github\.com\/([^\/]+\/[^\/]+)/)
-      return match ? match[1] : props.url
-    }
-  } catch {
-    return props.url
-  }
-})
+let fetching = false
 
-const iconData = computed(() => (props.icon ? linkPreviewIcons[props.icon] : null))
-
-let pendingFetch: Promise<void> | null = null
-
-/** Fetch metadata once; on failure fall back to host title — never a stuck skeleton. */
 const fetchMeta = async () => {
-  if (metaData.value || pendingFetch) return
-
-  const cacheKey = props.url
-  pendingFetch = (async () => {
-    const meta = await extractMetaFromUrl(cacheKey)
-    const resolved = meta ?? { url: cacheKey, title: hostOf(cacheKey) }
-    metaData.value = resolved
-    setCached(cacheKey, resolved)
-
-    if (resolved.ogImage) {
-      ensurePreconnect(resolved.ogImage)
-      void preloadImage(resolved.ogImage)
-        .then(() => markImagePreloaded(cacheKey))
-        .catch(() => { })
-    }
-  })()
-
+  if (metaData.value || fetching) return
+  fetching = true
   try {
-    await pendingFetch
+    const url = props.url
+    const meta = await extractMetaFromUrl(url)
+    metaData.value = meta ?? { url, title: hostOf(url) }
+    if (meta?.ogImage) void preloadImage(meta.ogImage).catch(() => {})
   } finally {
-    pendingFetch = null
+    fetching = false
   }
-}
-
-const prefetchCached = async () => {
-  const cachedData = getCached(props.url)
-  if (cachedData) {
-    metaData.value = cachedData
-    if (cachedData.ogImage) {
-      try {
-        await preloadImage(cachedData.ogImage)
-        markImagePreloaded(props.url)
-      } catch { }
-    }
-    return
-  }
-
-  await fetchMeta()
 }
 
 // Reka's HoverCard opens on pointer only by default; drive it manually so
@@ -234,7 +172,7 @@ watch([open, floatingCard], ([isOpen, card], [, previousCard], onCleanup) => {
 
 const handleFocus = () => {
   open.value = true
-  void prefetchCached()
+  void fetchMeta()
 }
 
 const handleBlur = () => {
@@ -243,7 +181,7 @@ const handleBlur = () => {
 
 const handlePointerEnter = (event: PointerEvent) => {
   if (event.pointerType !== 'touch' && activePreview) open.value = true
-  void prefetchCached()
+  void fetchMeta()
 }
 
 let foresightUnregister: (() => void) | null = null
@@ -268,14 +206,14 @@ const registerForesight = async () => {
   try {
     const { unregister } = ForesightManager.instance.register({
       element: element,
-      callback: prefetchCached,
+      callback: fetchMeta,
       hitSlop: {
         top: 48,
         left: 48,
         bottom: 48,
         right: 48,
       },
-      name: `LinkPreview-${repoName.value || 'unnamed'}`,
+      name: `LinkPreview-${props.text}`,
     })
 
     foresightUnregister = unregister
@@ -284,14 +222,7 @@ const registerForesight = async () => {
   }
 }
 
-onMounted(() => {
-  const cachedData = getCached(props.url)
-  if (cachedData) {
-    metaData.value = cachedData
-  }
-
-  void registerForesight()
-})
+onMounted(registerForesight)
 
 onUnmounted(() => {
   if (activePreview?.close === close) activePreview = undefined
@@ -310,24 +241,16 @@ onUnmounted(() => {
 <template>
   <HoverCard :open="open" @update:open="open = $event">
     <HoverCardTrigger as-child>
-      <a ref="linkRef" :href="props.url" :class="cn(
-        'cursor-pointer',
-        props.class,
-      )
-        " @pointerenter="handlePointerEnter" @focus="handleFocus" @blur="handleBlur">
-        <span v-if="$slots.icon || (props.showIcon && iconData) || faviconUrl" class="link-icon-mark inline-block size-3.5 overflow-hidden rounded-[3.5px]" aria-hidden="true">
+      <a ref="linkRef" :href="props.url" class="cursor-pointer"
+        @pointerenter="handlePointerEnter" @focus="handleFocus" @blur="handleBlur">
+        <span class="link-icon-mark inline-block size-3.5 overflow-hidden rounded-[3.5px]" aria-hidden="true">
           <img v-if="faviconUrl && !faviconFailed" :src="faviconUrl" alt="" class="size-full object-cover"
             width="24" height="24" @error="faviconFailed = true">
           <span v-else class="inline-flex size-full items-center justify-center bg-card">
-            <slot name="icon">
-              <Icon v-if="iconData" :icon="iconData" inline />
-            </slot>
+            <slot name="icon" />
           </span>
         </span>
-        <span class="link-text underline decoration-1 underline-offset-[3px]">
-          <span v-if="props.text">{{ props.text }}</span>
-          <slot v-else />
-        </span>
+        <span class="link-text underline decoration-1 underline-offset-[3px]">{{ props.text }}</span>
       </a>
     </HoverCardTrigger>
 
@@ -394,7 +317,7 @@ onUnmounted(() => {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
-/* Size every slotted or built-in icon uniformly inside the favicon mark. */
+/* Size every slotted icon uniformly inside the favicon mark. */
 .link-icon-mark :deep(svg) {
   width: 10px;
   height: 10px;
@@ -416,19 +339,5 @@ a:focus-visible .link-text {
   --skullet-base: color-mix(in oklab, var(--foreground) 10%, transparent);
   --skullet-highlight: color-mix(in oklab, var(--foreground) 30%, transparent);
   --skullet-radius: 0.375rem;
-}
-
-.line-clamp-1 {
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 </style>

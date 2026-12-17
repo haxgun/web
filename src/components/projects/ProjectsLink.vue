@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import type { IProject } from '@/types/projects.type'
-const props = defineProps<Pick<IProject, 'link' | 'title' | 'description'>>()
+const props = defineProps<IProject>()
 </script>
 
 <template>
   <a
-    data-project-link
     class="block rounded-xl"
     :href="props.link"
     target="_blank"

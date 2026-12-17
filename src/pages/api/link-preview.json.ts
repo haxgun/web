@@ -10,15 +10,6 @@ export const prerender = false;
  * never becomes an SSRF vector, and only URLs linked from the site resolve.
  */
 const ALLOWED_URLS: Record<string, true> = {
-	"https://core.telegram.org/bots/api": true,
-	"https://fastapi.tiangolo.com/": true,
-	"https://github.com/aiogram/aiogram": true,
-	"https://vite.dev/": true,
-	"https://github.com/vuejs/core": true,
-	"https://github.com/vuejs/pinia": true,
-	"https://github.com/vuejs/router": true,
-	"https://tailwindcss.com/": true,
-	"https://reka-ui.com/": true,
 	"https://github.com/ValoryLabs/monorepo": true,
 	"https://twir.app/": true,
 };

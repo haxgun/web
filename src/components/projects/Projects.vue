@@ -3,7 +3,7 @@ import { attachListHighlight } from '../../lib/listHighlight'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { Section, SectionContent, SectionHeader } from '@/components/sections'
 import { ProjectsData } from '@/data/Projects.data'
-import { ProjectsLink } from '.'
+import ProjectsLink from './ProjectsLink.vue'
 
 const list = ref<HTMLElement>()
 let cleanup: (() => void) | undefined

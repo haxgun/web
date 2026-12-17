@@ -1,4 +1,7 @@
-/* Блог временно отключён.
+/* Блог временно отключён. Для возврата установите пакеты командой
+bun add @astrojs/mdx @astrojs/rss, подключите mdx() в astro.config.mjs,
+включите коллекцию blog и снимите расширение .disabled с маршрутов блога и RSS.
+
 import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
