@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import PermClock from '@/components/ui/PermClock.vue'
 import { Contacts } from '@/components/contacts'
-import { Verify } from '@/components/icons'
 import { Twir, Valory } from '@/components/icons/logotypes'
 import { Projects } from '@/components/projects'
-import { GitHubContributions, LinkPreview, Photo } from '@/components/ui'
+import { GitHubContributions, LinkPreview } from '@/components/ui'
 import { useProfileAnimation } from '@/composables/useProfileAnimation'
 import { onMounted, ref } from 'vue'
 
-const photoRef = ref<HTMLElement>()
 const nameRef = ref<HTMLElement>()
 const roleRef = ref<HTMLElement>()
 const contactsRef = ref<HTMLElement>()
@@ -26,7 +24,6 @@ const setDescriptionRef = (el: HTMLElement | null, index: number) => {
 
 onMounted(() => {
   const elements = {
-    photo: photoRef.value,
     name: nameRef.value,
     role: roleRef.value,
     contacts: contactsRef.value,
@@ -44,14 +41,10 @@ onMounted(() => {
     <div class="h-full grow px-5 md:pt-16 flex flex-col justify-center">
       <div class="h-full flex flex-col gap-3">
         <div class="flex gap-4 md:items-center mb-4 mt-8 md:mt-4">
-          <div ref="photoRef">
-            <Photo src="photo.webp" />
-          </div>
           <div class="flex flex-col gap-1 flex-1">
             <div ref="nameRef"
               class="inline-flex gap-1.5 items-center font-medium text-xl pointer-events-none text-[oklch(94.9%_0_0)]">
               Миша Гусев
-              <Verify class="text-white size-4" />
             </div>
             <div ref="roleRef" class="text-[oklch(77.3%_0_0)]">Full-stack разработчик</div>
             <div ref="contactsRef">
@@ -62,58 +55,39 @@ onMounted(() => {
 
         <div class="flex flex-col gap-3 text-[oklch(77.3%_0_0)]">
           <div :ref="(el) => setDescriptionRef(el, 0)">
-            <strong class="font-medium text-[oklch(94.9%_0_0)]">Разработчик</strong>, который
-            создаёт <strong class="font-medium text-[oklch(94.9%_0_0)]">современные инструменты</strong>.
+            Я <strong class="font-medium text-[oklch(94.9%_0_0)]">разработчик</strong>, которому нравится создавать
+            <strong class="font-medium text-[oklch(94.9%_0_0)]">современные инструменты</strong> и удобные интерфейсы.
           </div>
 
           <div :ref="(el) => setDescriptionRef(el, 1)">
-            В основном занимаюсь <strong class="font-medium text-[oklch(94.9%_0_0)]">бекендом</strong>.<br />
-            Создаю <strong class="font-medium text-[oklch(94.9%_0_0)]">микросервисы и</strong>&#32;
-            <LinkPreview url="https://core.telegram.org/bots/api" icon="telegram" class="text-[#24A1DE] hover:bg-[#24A1DE]/15">
-              Telegram ботов
-            </LinkPreview>
-            с использованием
-            <LinkPreview url="https://fastapi.tiangolo.com/" icon="fastapi" class="text-[#009485] hover:bg-[#009485]/15">
-              FastAPI
-            </LinkPreview>
-            и
-            <LinkPreview url="https://github.com/aiogram/aiogram" icon="aiogram" class="text-[#24A1DE] hover:bg-[#24A1DE]/15">
-              aiogram
-            </LinkPreview>
+            Начал делать сайты ещё в школе на <strong class="font-medium text-[oklch(94.9%_0_0)]">HTML и CSS</strong>,
+            в университете создавал <strong class="font-medium text-[oklch(94.9%_0_0)]">ботов для автоматизации</strong>.
+            Позже работал с backend-разработкой и сосредоточился на том, что нравится больше —
+            <strong class="font-medium text-[oklch(94.9%_0_0)]">frontend-разработке</strong>.
           </div>
 
           <div :ref="(el) => setDescriptionRef(el, 2)">
-            Для&#32;<strong class="font-medium text-[oklch(94.9% 0 0)]">фронтенда</strong>&#32;использую
-            <LinkPreview url="https://vite.dev/" icon="vite" class="text-[#F6C322] hover:bg-[#F6C322]/15">
-              Vite </LinkPreview>,
-            <LinkPreview url="https://github.com/vuejs/core" icon="vue" class="text-[#41B883] hover:bg-[#41B883]/15">
-              Vue 3 </LinkPreview>,
-            <LinkPreview url="https://github.com/vuejs/pinia" icon="pinia" class="text-[#ECB732] hover:bg-[#ECB732]/15">
-              Pinia </LinkPreview>,
-            <LinkPreview url="https://github.com/vuejs/router" icon="router" class="text-[#34495E] hover:bg-[#34495E]/15">
-              Vue Router </LinkPreview>,
-            <LinkPreview url="https://tailwindcss.com/" icon="tailwindcss" class="text-[#38BDF8] hover:bg-[#38BDF8]/15">
-              TailwindCSS </LinkPreview>и
-            <LinkPreview url="https://reka-ui.com/" icon="reka" class="text-[#30C196] hover:bg-[#30C196]/15">
-              Reka UI
-            </LinkPreview>
+            Долгое время работал на <strong class="font-medium text-[oklch(94.9%_0_0)]">фрилансе</strong>:
+            разрабатывал ботов для разных мессенджеров и создавал
+            <strong class="font-medium text-[oklch(94.9%_0_0)]">одностраничные и многостраничные сайты</strong>
+            с интерактивными интерфейсами. Широкий опыт помогает мне уверенно работать на стыке
+            <strong class="font-medium text-[oklch(94.9%_0_0)]">frontend и backend</strong>.
           </div>
 
           <div :ref="(el) => setDescriptionRef(el, 3)" class="flex flex-wrap items-center gap-1">
-            В настоящее время работаю над
+            Сейчас работаю над проектом
             <LinkPreview url="https://github.com/ValoryLabs/monorepo" class="text-red-500 hover:bg-red-500/15">
               <Valory :size="19" />
-              Valory
+              VALORY
             </LinkPreview>
           </div>
 
           <div :ref="(el) => setDescriptionRef(el, 4)" class="flex flex-wrap items-center gap-1">
-            Также занимаюсь контребьюцией в
+            Также вношу вклад в
             <LinkPreview url="https://twir.app/" class="text-[#4F69FD] hover:bg-[#4F69FD]/15">
               <Twir :size="19" />
               Twir
             </LinkPreview>
-            и другие...
           </div>
         </div>
 

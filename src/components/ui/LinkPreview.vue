@@ -4,7 +4,6 @@ let activePreview: { card: HTMLElement; close: () => void } | undefined
 
 <script setup lang="ts">
 import 'skullet/styles.css'
-import GlitchText from './GlitchText.vue'
 import { Skeleton } from 'skullet/vue'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { useMetaExtractor } from '@/composables'
@@ -74,7 +73,6 @@ interface Props {
   url: string
   icon?: LinkPreviewIconName
   text?: string
-  textOffset?: number
   showIcon?: boolean
   class?: HTMLAttributes['class']
 }
@@ -88,6 +86,16 @@ const { getCached, setCached, markImagePreloaded } = useGlobalMetaCache()
 
 const metaData = ref<IMetaData | null>(null)
 const imageFailed = ref(false)
+const faviconFailed = ref(false)
+
+/** Real favicon of the linked site, served as a rounded square tile. */
+const faviconUrl = computed(() => {
+  try {
+    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostOf(props.url))}&sz=64`
+  } catch {
+    return null
+  }
+})
 
 /**
  * Sample that shapes the first skeleton before any data arrives: same slots
@@ -172,6 +180,7 @@ const prefetchCached = async () => {
 // Reka's HoverCard opens on pointer only by default; drive it manually so
 // keyboard focus opens and blurring closes the preview too.
 const open = ref(false)
+const linkRef = ref<HTMLAnchorElement | null>(null)
 const floatingCard = ref<HTMLDivElement | null>(null)
 
 const close = () => { open.value = false }
@@ -302,45 +311,42 @@ onUnmounted(() => {
   <HoverCard :open="open" @update:open="open = $event">
     <HoverCardTrigger as-child>
       <a ref="linkRef" :href="props.url" :class="cn(
-        'cursor-pointer font-medium gap-1 py-px px-1 hover:bg-accent hover:rounded-sm transition-all inline-flex items-baseline active:scale-95',
+        'cursor-pointer',
         props.class,
       )
         " @pointerenter="handlePointerEnter" @focus="handleFocus" @blur="handleBlur">
-        <span v-if="$slots.icon || (props.showIcon && iconData)" class="inline-flex shrink-0 self-center" aria-hidden="true">
-          <slot name="icon">
-            <Icon v-if="iconData" :icon="iconData" inline class="size-[0.95em]" />
-          </slot>
+        <span v-if="$slots.icon || (props.showIcon && iconData) || faviconUrl" class="link-icon-mark inline-block size-3.5 overflow-hidden rounded-[3.5px]" aria-hidden="true">
+          <img v-if="faviconUrl && !faviconFailed" :src="faviconUrl" alt="" class="size-full object-cover"
+            width="24" height="24" @error="faviconFailed = true">
+          <span v-else class="inline-flex size-full items-center justify-center bg-card">
+            <slot name="icon">
+              <Icon v-if="iconData" :icon="iconData" inline />
+            </slot>
+          </span>
         </span>
-        <span class="underline decoration-dotted decoration-1 underline-offset-4">
-          <GlitchText v-if="props.text" :text="props.text" :offset="props.textOffset" />
+        <span class="link-text underline decoration-1 underline-offset-[3px]">
+          <span v-if="props.text">{{ props.text }}</span>
           <slot v-else />
         </span>
       </a>
     </HoverCardTrigger>
 
     <HoverCardContent
-      class="link-preview-panel w-80 max-w-[calc(100vw-1rem)] bg-transparent p-0 outline-hidden data-[state=open]:animate-none data-[state=closed]:animate-none"
+      class="link-preview-panel w-64 max-w-[calc(100vw-1rem)] bg-transparent p-0 outline-hidden data-[state=open]:animate-none data-[state=closed]:animate-none"
       side="top"
       :collision-padding="8"
     >
-      <div ref="floatingCard" class="rounded-lg bg-popover p-4">
+      <div ref="floatingCard"
+        class="link-preview-window overflow-hidden rounded-[10px] bg-card">
       <Skeleton :data="metaData" :sample="SAMPLE_META" :id="previewId" label="Загрузка предпросмотра ссылки" class="link-preview-skullet">
         <template #default="{ data }">
-          <div class="mb-4 aspect-[120/63] w-full overflow-hidden rounded-md bg-muted">
-            <div v-if="!data.ogImage || imageFailed" class="flex h-full w-full items-center justify-center">
-              <BookClosedIcon class="size-6 text-muted-foreground" />
+          <div class="w-full overflow-hidden bg-muted">
+            <div v-if="!data.ogImage || imageFailed" class="flex aspect-[8/5] w-full items-center justify-center">
+              <img v-if="data.favicon" :src="data.favicon" alt="" class="size-10 object-contain">
+              <BookClosedIcon v-else class="size-6 text-muted-foreground" />
             </div>
-            <img v-else :src="data.ogImage" alt="" class="h-full w-full rounded-md object-cover"
-              width="320" height="168" @error="imageFailed = true" />
-          </div>
-          <div class="flex flex-col gap-2">
-            <h3 @click="openLink(props.url)"
-              class="cursor-pointer line-clamp-1 text-sm font-semibold text-popover-foreground">
-              {{ data.title || repoName }}
-            </h3>
-            <p v-if="data.description" class="line-clamp-3 text-xs text-muted-foreground">
-              {{ data.description }}
-            </p>
+            <img v-else :src="data.ogImage" alt="" class="block w-full"
+              @error="imageFailed = true" @click="openLink(props.url)" />
           </div>
         </template>
       </Skeleton>
@@ -369,6 +375,40 @@ onUnmounted(() => {
 @keyframes preview-fade-out {
   from { opacity: 1; }
   to { opacity: 0; }
+}
+
+/* Preview card floats like a small browser window (zaidmukaddam.com). */
+.link-preview-window {
+  box-shadow: 0 0 0 1px var(--border), 0 12px 32px -8px rgba(0, 0, 0, 0.35);
+}
+
+/* Favicon mark, per zaidmukaddam.com: soft drop shadow in light,
+   hairline ring in dark. */
+.link-icon-mark {
+  vertical-align: -2px;
+  margin-right: 5px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+}
+
+:global(html:not([data-theme='light']) .link-icon-mark) {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+/* Size every slotted or built-in icon uniformly inside the favicon mark. */
+.link-icon-mark :deep(svg) {
+  width: 10px;
+  height: 10px;
+}
+
+/* Underline sits in --border, darkens to full ink on hover/focus. */
+.link-text {
+  text-decoration-color: var(--border);
+  transition: text-decoration-color 0.15s ease;
+}
+
+a:hover .link-text,
+a:focus-visible .link-text {
+  text-decoration-color: var(--foreground);
 }
 
 /* Theme the skeleton with the current shadcn tokens: follows light/dark. */

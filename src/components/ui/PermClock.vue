@@ -33,7 +33,7 @@ onUnmounted(() => clearTimeout(timer))
 </script>
 
 <template>
-  <div class="perm-clock inline-flex items-center gap-2 text-sm text-muted-foreground" :class="{ 'perm-clock-ready': clock }">
+  <div class="perm-clock inline-flex items-center gap-2 text-muted-foreground" :class="{ 'perm-clock-ready': clock }">
     <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
       <circle cx="10" cy="10" r="8" />
       <path d="M10 10V6" :transform="`rotate(${clock?.hour ?? 0} 10 10)`" />
