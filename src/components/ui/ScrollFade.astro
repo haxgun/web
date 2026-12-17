@@ -1,0 +1,62 @@
+<div data-scroll-fade aria-hidden="true">
+  <div class="edge top-0 h-10 max-sm:h-6"></div>
+  <div class="edge top-0 h-20 max-sm:h-12"></div>
+  <div class="edge bottom-0 h-20 max-sm:h-12"></div>
+  <div class="edge bottom-0 h-36 max-sm:h-22"></div>
+</div>
+
+<style>
+  .edge {
+    position: fixed;
+    inset-inline: 0;
+    z-index: 30;
+    pointer-events: none;
+    --direction: to bottom;
+    opacity: var(--top-fade, 0);
+    background: linear-gradient(
+      var(--direction),
+      color-mix(in srgb, var(--background) 85%, transparent),
+      color-mix(in srgb, var(--background) 35%, transparent),
+      transparent
+    );
+    mask-image: linear-gradient(var(--direction), black 40%, transparent);
+    backdrop-filter: blur(3px);
+  }
+
+  .edge:nth-child(n + 3) {
+    --direction: to top;
+    opacity: var(--bottom-fade, 0);
+  }
+
+  .edge:nth-child(odd) {
+    backdrop-filter: blur(2px);
+  }
+
+  @media (width < 40rem) {
+    .edge:nth-child(odd) {
+      backdrop-filter: none;
+    }
+  }
+
+  @media print, (forced-colors: active), (prefers-reduced-transparency: reduce) {
+    .edge {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const fade = document.querySelector<HTMLElement>('[data-scroll-fade]')!
+  const opacity = (distance: number) => String(Math.max(0, Math.min(1, distance / 64)))
+
+  function updateEdges() {
+    const remaining = document.documentElement.scrollHeight - window.innerHeight - window.scrollY
+    fade.style.setProperty('--top-fade', opacity(window.scrollY))
+    fade.style.setProperty('--bottom-fade', opacity(remaining))
+  }
+
+  updateEdges()
+  window.addEventListener('scroll', updateEdges, { passive: true })
+  window.addEventListener('resize', updateEdges)
+  new ResizeObserver(updateEdges).observe(document.body)
+</script>

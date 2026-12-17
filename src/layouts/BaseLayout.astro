@@ -1,6 +1,7 @@
 ---
 import '../assets/main.css'
 import '../assets/fonts.css'
+import SiteCursor from '../components/ui/SiteCursor.astro'
 import { SITE_DESCRIPTION, SITE_TITLE } from '../const';
 
 interface Props {
@@ -119,6 +120,7 @@ const websiteSchema = {
     </script>
   </head>
   <body class="min-h-dvh">
+    <SiteCursor />
     <button
       type="button"
       hidden

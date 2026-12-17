@@ -1,5 +1,5 @@
 <home-snow>
-  <canvas hidden aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 size-full print:hidden"></canvas>
+  <canvas hidden aria-hidden="true" class="pointer-events-none fixed inset-0 z-20 size-full print:hidden"></canvas>
   <button
     hidden
     type="button"
@@ -15,6 +15,8 @@
 </home-snow>
 
 <script>
+  import { startSnow } from '../../lib/snowfall'
+
   class HomeSnow extends HTMLElement {
     #cleanup?: () => void
 
@@ -34,110 +36,17 @@
         // The switch still works when storage is unavailable.
       }
 
-      const ground = new Float32Array(96)
-      const lastColumn = ground.length - 1
-      const flakes: { x: number; y: number; depth: number; phase: number }[] = []
-      let width = 0
-      let height = 0
-      let frame = 0
-      let previous = 0
-      let elapsed = 0
-      let gradient: CanvasGradient
-      let dark = false
-
-      const resetFlake = (flake: typeof flakes[number], spread: boolean) => {
-        flake.x = Math.random() * width
-        flake.depth = Math.random() ** 2
-        flake.y = spread ? Math.random() * height : -Math.random() * 48 - 4
-        flake.phase = Math.random() * Math.PI * 2
-      }
-
-      const setColors = () => {
-        dark = document.documentElement.dataset.theme !== 'light'
-        const maxPile = Math.min(42, height * 0.075)
-        gradient = context.createLinearGradient(0, height - maxPile, 0, height)
-        gradient.addColorStop(0, dark ? '#e5f1ff' : '#f1f7fd')
-        gradient.addColorStop(1, dark ? '#8aabc9' : '#d1e0ef')
-      }
-
-      const resize = () => {
-        width = canvas.clientWidth
-        height = canvas.clientHeight
-        const dpr = Math.min(devicePixelRatio, 2)
-        canvas.width = Math.round(width * dpr)
-        canvas.height = Math.round(height * dpr)
-        context.setTransform(dpr, 0, 0, dpr, 0, 0)
-        const count = Math.min(160, Math.max(50, Math.round(width * height / 8500)))
-        flakes.length = Math.min(flakes.length, count)
-        while (flakes.length < count) {
-          const flake = { x: 0, y: 0, depth: 0, phase: 0 }
-          resetFlake(flake, true)
-          flakes.push(flake)
-        }
-        setColors()
-      }
-
-      const tick = (time: number) => {
-        const dt = previous ? Math.min((time - previous) / 1000, 0.035) : 0
-        previous = time
-        elapsed += dt
-        const spacing = width / lastColumn
-        const maxPile = Math.min(42, height * 0.075)
-        const wind = 10 + Math.sin(elapsed * 0.25) * 13
-        context.clearRect(0, 0, width, height)
-        context.fillStyle = dark ? '#ebf5ff' : '#7b9fbb'
-
-        for (const flake of flakes) {
-          const radius = 0.65 + flake.depth * 2.25
-          flake.x += (wind + Math.sin(elapsed * (0.8 + flake.depth) + flake.phase) * 21) * dt
-          flake.y += (24 + flake.depth * 68) * dt
-          if (flake.x < 0) flake.x += width
-          else if (flake.x >= width) flake.x -= width
-
-          const col = Math.round(flake.x / spacing)
-          if (flake.y + radius >= height - ground[col]) {
-            for (let offset = -2; offset <= 2; offset++) {
-              const i = col + offset
-              if (i < 0 || i > lastColumn) continue
-              ground[i] = Math.min(maxPile, ground[i] + (0.55 + flake.depth * 0.95) / (1 + offset * offset))
-            }
-            resetFlake(flake, false)
-          } else {
-            context.globalAlpha = 0.22 + flake.depth * 0.58
-            context.beginPath()
-            context.arc(flake.x, flake.y, radius, 0, Math.PI * 2)
-            context.fill()
-          }
-        }
-
-        context.globalAlpha = 0.9
-        context.fillStyle = gradient
-        context.beginPath()
-        context.moveTo(0, height - ground[0])
-        for (let i = 1; i <= lastColumn; i++) {
-          context.quadraticCurveTo((i - 1) * spacing, height - ground[i - 1], (i - 0.5) * spacing, height - (ground[i - 1] + ground[i]) / 2)
-        }
-        context.lineTo(width, height - ground[lastColumn])
-        context.lineTo(width, height)
-        context.lineTo(0, height)
-        context.fill()
-        frame = requestAnimationFrame(tick)
-      }
-
+      let stop: (() => void) | undefined
       const isOn = () => choice ?? !motion.matches
-      const stop = () => {
-        cancelAnimationFrame(frame)
-        frame = 0
-        previous = 0
-      }
       const sync = () => {
         const enabled = isOn()
         button.setAttribute('aria-pressed', String(enabled))
         canvas.hidden = !enabled
-        if (!enabled || document.hidden) stop()
-        else if (!frame) {
-          resize()
-          frame = requestAnimationFrame(tick)
+        if (!enabled) {
+          stop?.()
+          stop = undefined
+        } else {
+          stop ??= startSnow(canvas, context)
         }
       }
 
@@ -150,23 +59,15 @@
         }
         sync()
       }
-      const resizeIfActive = () => { if (!canvas.hidden) resize() }
-      const themeObserver = new MutationObserver(setColors)
-      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
       button.addEventListener('click', toggle)
       motion.addEventListener('change', sync)
-      document.addEventListener('visibilitychange', sync)
-      window.addEventListener('resize', resizeIfActive)
       button.hidden = false
       sync()
 
       this.#cleanup = () => {
-        stop()
-        themeObserver.disconnect()
+        stop?.()
         button.removeEventListener('click', toggle)
         motion.removeEventListener('change', sync)
-        document.removeEventListener('visibilitychange', sync)
-        window.removeEventListener('resize', resizeIfActive)
       }
     }
 

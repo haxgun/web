@@ -1,0 +1,104 @@
+<style is:inline>
+  #site-cursor {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 9999;
+    pointer-events: none;
+    visibility: hidden;
+    mix-blend-mode: difference;
+  }
+
+  @media screen {
+    html[data-pointer-ready] {
+      --initial-cursor: var(--cursor-white);
+    }
+
+    html[data-pointer-ready][data-theme="light"] {
+      --initial-cursor: var(--cursor-black);
+    }
+
+    html[data-pointer-ready]:not([data-site-cursor]),
+    html[data-pointer-ready]:not([data-site-cursor]) * {
+      cursor: var(--initial-cursor), auto !important;
+    }
+
+    /* Keep the body background behind the cursor for difference blending. */
+    html[data-site-cursor] {
+      background-color: var(--background);
+    }
+
+    html[data-site-cursor],
+    html[data-site-cursor] * {
+      cursor: none !important;
+    }
+
+    html[data-site-cursor] #site-cursor {
+      visibility: visible;
+    }
+  }
+</style>
+
+<svg
+  id="site-cursor"
+  aria-hidden="true"
+  width="15"
+  height="16"
+  viewBox="0 0 15 16"
+  fill="white"
+>
+  <path d="M.12 2.65C-.22.46 1.48-.65 3.42.46L13.5 6.2C15.55 7.37 15.03 9.94 12.66 10.13L9.74 10.37Q7.62 10.54 6.72 12.4L5.76 14.54C4.8 16.7 2.08 16.4 1.73 13.95Z" />
+</svg>
+
+<script is:inline>
+  (() => {
+    const cursor = document.getElementById('site-cursor')
+    const root = document.documentElement
+    const finePointer = window.matchMedia('(pointer: fine) and (forced-colors: none)')
+    // The browser knows the pointer position before the first pointermove.
+    const path = cursor.querySelector('path').getAttribute('d')
+    for (const color of ['black', 'white']) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="16"><path fill="${color}" d="${path}"/></svg>`
+      root.style.setProperty(`--cursor-${color}`, `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0`)
+    }
+
+    let frame = 0
+    let x = 0
+    let y = 0
+
+    function hide() {
+      cancelAnimationFrame(frame)
+      frame = 0
+      root.removeAttribute('data-site-cursor')
+    }
+
+    function draw() {
+      frame = 0
+      cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`
+      if (!root.hasAttribute('data-site-cursor')) root.setAttribute('data-site-cursor', '')
+    }
+
+    function move(event) {
+      if (event.pointerType === 'touch') return hide()
+      x = event.clientX
+      y = event.clientY
+      if (!frame) frame = requestAnimationFrame(draw)
+    }
+
+    function syncPointer() {
+      hide()
+      root.toggleAttribute('data-pointer-ready', finePointer.matches)
+      if (finePointer.matches) {
+        window.addEventListener('pointermove', move, { passive: true })
+      } else {
+        window.removeEventListener('pointermove', move)
+      }
+    }
+
+    syncPointer()
+    finePointer.addEventListener('change', syncPointer)
+    document.addEventListener('pointerleave', hide)
+    document.addEventListener('pointercancel', hide)
+    window.addEventListener('blur', hide)
+    window.addEventListener('pagehide', hide)
+  })()
+</script>
