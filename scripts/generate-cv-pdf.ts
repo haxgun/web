@@ -32,6 +32,12 @@ export async function renderCvPdf(url: URL, { javascript = false } = {}) {
       void (request.url().startsWith(`${url.origin}/`) ? request.continue() : request.abort())
     })
     await page.emulateMediaType('print')
+    // The CV PDF is always generated in the light theme, regardless of the
+    // system color scheme the headless browser reports or any saved preference.
+    await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }])
+    await page.evaluateOnNewDocument(() => {
+      document.documentElement.dataset.theme = 'light'
+    })
     const response = await page.goto(url.href, { waitUntil: 'load' })
     if (!response?.ok()) throw new Error('Could not load the CV page.')
 
