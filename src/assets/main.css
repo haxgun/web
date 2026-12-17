@@ -6,6 +6,7 @@
 }
 
 @theme inline {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -46,63 +47,32 @@
 
 :root {
   color-scheme: dark;
-  --background: #040404;
-  --foreground: oklch(94.9% 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(77.3% 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
+  /* Palette from zaidmukaddam.com (dark): near-black warm gray, white ink. */
+  --background: #191919;
+  --foreground: #ffffff;
+  --card: color-mix(in oklch, var(--foreground) 4%, var(--background));
+  --card-foreground: var(--foreground);
+  --popover: color-mix(in oklch, var(--foreground) 4%, var(--background));
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: color-mix(in oklch, var(--foreground) 8%, var(--background));
+  --secondary-foreground: var(--foreground);
+  --muted: color-mix(in oklch, var(--foreground) 8%, var(--background));
+  --muted-foreground: color-mix(in oklch, var(--foreground) 60%, var(--background));
+  --accent: color-mix(in oklch, var(--foreground) 8%, var(--background));
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(70.4% 0.191 22.216);
+  --destructive-foreground: var(--background);
+  --border: color-mix(in oklch, var(--foreground) 14%, var(--background));
+  --input: var(--border);
+  --ring: #c6613f;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
-  --radius: 0.625rem;
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
-  --background: #ffffff;
-  --foreground: #09090b;
-  --card: #fafafa;
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
-  --secondary: #f4f4f5;
-  --secondary-foreground: var(--foreground);
-  --muted: var(--secondary);
-  --muted-foreground: #71717a;
-  --accent: #e4e4e7;
-  --accent-foreground: var(--foreground);
-  --destructive: #8c2525;
-  --destructive-foreground: var(--background);
-  --border: #e4e4e7;
-  --input: var(--border);
-  --ring: var(--muted-foreground);
-  --sidebar: var(--card);
+  --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -110,10 +80,16 @@
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
+  --radius: 0.625rem;
 }
 
-@utility brand-ink {
-  color: var(--brand-color);
+:root[data-theme='light'] {
+  color-scheme: light;
+  /* Palette from zaidmukaddam.com (light): warm paper white, near-black ink.
+     All mixes reuse the dark-theme formulas against these two bases. */
+  --background: #fcfcfb;
+  --foreground: #0b0b0b;
+  --destructive: oklch(57.7% 0.245 27.325);
 }
 
 @layer base {
@@ -122,16 +98,20 @@
   }
 
   html > body {
-    font-family: 'Inter Tight', sans-serif;
+    font-family: var(--font-sans);
+    font-weight: 450;
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     background-color: var(--background);
     color: var(--foreground);
   }
 
   .minecraft-ten {
-    font-family: 'Minecraft', 'Inter Tight', sans-serif;
+    font-family: 'Minecraft', var(--font-sans);
   }
 
   .inter {
-    font-family: 'Inter Tight', sans-serif;
+    font-family: var(--font-sans);
   }
 }
