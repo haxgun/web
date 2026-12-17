@@ -5,7 +5,6 @@ export interface IProject {
   preview?: string
   thumbnail?: string
   link?: string
-  icon?: any
   stage: 'In progress' | 'Done' | 'Deferred'
   dependencies?: string[]
   color?: string
